@@ -20,6 +20,7 @@ Reduce manual work when inviting speakers, confirming recordings, and moving tal
 | Production | Trello cards for production and human-approval steps |
 | Website | WordPress draft event pages generated with OpenAI |
 | Voice notes | `/api/transcribe` — OpenAI Whisper for audio (e.g. from companion `plaud-app`) |
+| Cross-tool glue | **n8n** workflows trigger sends and other steps via HTTP webhooks into this app |
 
 **Source of truth for people, series, invitations, and talks:** Airtable (`People`, `Series`, `Invitations`, `Public Talks`).
 
@@ -58,7 +59,7 @@ A browser chat at **`/chat/`** where team members ask in natural language, for e
 | Publishing | **WordPress** REST API (application passwords) |
 | Task boards | **Trello** API |
 | Scheduling product | **Cal.com** webhooks (HMAC verification) |
-| Optional orchestration | **n8n** webhook trigger (`/api/n8n/invite`) |
+| Workflow automation | **n8n Cloud** — visual workflows call this app (`N8N_WEBHOOK_BASE`, `POST /api/n8n/invite`, optional `N8N_API_KEY`) |
 | Video search (chat) | **YouTube Data API v3** (optional) |
 | Container | **Docker** + **docker-compose** |
 | Frontend (chat only) | Static HTML/CSS/JS + **marked.js** (CDN) for markdown |
