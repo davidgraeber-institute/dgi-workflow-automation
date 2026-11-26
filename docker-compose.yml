@@ -1,0 +1,26 @@
+services:
+  app:
+    build: .
+    container_name: whisper-app
+    restart: unless-stopped
+    networks: [web]
+    env_file: .env
+    environment:
+      - PORT=8000
+      - HOST=0.0.0.0
+      - SQLITE_PATH=/app/data/dgi.db
+    volumes:
+      - ./data:/app/data
+    deploy:
+      resources:
+        limits:
+          cpus: "3"
+          memory: 8g
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  web:
+    external: true

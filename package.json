@@ -1,0 +1,26 @@
+{
+  "name": "whisper-app",
+  "version": "1.0.0",
+  "description": "DGI Public Talks automation — Whisper transcription + email AI agent",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "openai": "^4.52.0",
+    "@anthropic-ai/sdk": "^0.30.0",
+    "googleapis": "^140.0.0",
+    "airtable": "^0.12.2",
+    "better-sqlite3": "^9.6.0",
+    "axios": "^1.7.2",
+    "multer": "^1.4.5-lts.1",
+    "dotenv": "^16.4.5",
+    "node-cron": "^3.0.3",
+    "fuse.js": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

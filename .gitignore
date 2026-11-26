@@ -1,0 +1,24 @@
+# Dependencies & build
+node_modules/
+npm-debug.log*
+
+# Secrets — never commit
+.env
+.env.local
+.env.*.local
+
+# Runtime data
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Upload staging
+**/audio/*
+!**/audio/.gitkeep

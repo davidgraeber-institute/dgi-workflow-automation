@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DGI Assistant</title>
+  <link rel="stylesheet" href="chat.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ── Header ── -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo" aria-hidden="true">🔬</div>
+        <div class="header-text">
+          <h1>DGI Assistant</h1>
+          <p class="subtitle">David Graeber Institute · Internal Tool</p>
+        </div>
+      </div>
+      <button class="clear-btn" onclick="clearChat()" title="Clear conversation">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        Clear chat
+      </button>
+    </header>
+
+    <!-- ── Messages area ── -->
+    <main class="messages" id="messages">
+
+      <!-- Welcome / quick actions (hidden once chat starts) -->
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">🔬</div>
+        <h2>How can I help you today?</h2>
+        <p>Ask me about speakers, talks, WordPress posts, YouTube videos, or calendar events.</p>
+        <div class="suggestions">
+          <button class="suggestion-btn" onclick="suggest('How many posts has Ahmad written?')">
+            📊 Count posts by author
+          </button>
+          <button class="suggestion-btn" onclick="suggest('Show me all upcoming talks in the next 30 days')">
+            🎙️ Upcoming talks
+          </button>
+          <button class="suggestion-btn" onclick="suggest('Add a new speaker named ')">
+            ➕ Add a speaker
+          </button>
+          <button class="suggestion-btn" onclick="suggest('Find person by email: ')">
+            🔍 Search by email
+          </button>
+          <button class="suggestion-btn" onclick="suggest('Show me all Pending invitations')">
+            📬 Pending invitations
+          </button>
+          <button class="suggestion-btn" onclick="suggest('Search YouTube for talks about value and labour')">
+            ▶️ Search YouTube
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ── Typing indicator (hidden by default) ── -->
+    <div class="typing-indicator" id="typing" aria-live="polite" style="display:none">
+      <div class="typing-bubble">
+        <span></span><span></span><span></span>
+      </div>
+      <span class="typing-label">Thinking…</span>
+    </div>
+
+    <!-- ── Input area ── -->
+    <footer class="input-area">
+      <div class="input-wrap">
+        <textarea
+          id="input"
+          placeholder="Ask anything… e.g. 'How many posts did Ahmad write?' or 'Add Sara Ali sara@example.com as speaker'"
+          rows="1"
+          onkeydown="handleKey(event)"
+          oninput="autoResize(this)"
+          aria-label="Chat input"
+        ></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()" title="Send (Enter)" aria-label="Send">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+      <p class="input-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</p>
+    </footer>
+
+  </div>
+
+  <!-- marked.js for markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+  <script src="chat.js"></script>
+</body>
+</html>
