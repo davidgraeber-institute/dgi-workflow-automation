@@ -10,7 +10,7 @@
  * Initial invitation email.
  * Personalised per series and participant.
  */
-function invitationEmail({ personName, seriesName, seriesDescription, hostName, calLink, topic }) {
+function invitationEmail({ personName, seriesName, seriesDescription, hostName, topic }) {
   return {
     subject: `Invitation: ${seriesName}${topic ? ` — ${topic}` : ''}`,
     body: `Dear ${personName},
@@ -21,12 +21,9 @@ ${seriesDescription || ''}
 
 ${topic ? `We were thinking your contribution might focus on: ${topic}\n\n` : ''}We would be delighted if you could join ${hostName || 'our host'} for a recorded conversation at a time that suits you.
 
-To select a convenient recording slot, please use this link:
-${calLink}
+Our team will coordinate the recording date and time with you by email. The session typically takes around 60–90 minutes.
 
-The slots are displayed in your local time zone. The recording typically takes around 60–90 minutes.
-
-If you have any questions or would prefer to arrange a different time, please do not hesitate to reply to this email.
+If you have any questions or would like to suggest times that work for you, please reply to this email.
 
 With warm regards,
 DGI Public Talks`,

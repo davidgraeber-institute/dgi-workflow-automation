@@ -1,6 +1,5 @@
 'use strict';
 const { google } = require('googleapis');
-const crypto     = require('crypto');
 
 function getOAuth() {
   const client = new google.auth.OAuth2(
@@ -78,14 +77,4 @@ async function deleteEvent(eventId) {
   console.log('[calendar] event deleted:', eventId);
 }
 
-// ── Verify Cal.com webhook signature ─────────────────────────────────────────
-function verifyCalcomSignature(signatureHeader, rawBody) {
-  if (!process.env.CALCOM_WEBHOOK_SECRET) return true; // skip if not configured
-  const expected = crypto
-    .createHmac('sha256', process.env.CALCOM_WEBHOOK_SECRET)
-    .update(rawBody)
-    .digest('hex');
-  return signatureHeader === `sha256=${expected}`;
-}
-
-module.exports = { createRecordingEvent, updateEvent, deleteEvent, verifyCalcomSignature };
+module.exports = { createRecordingEvent, updateEvent, deleteEvent };

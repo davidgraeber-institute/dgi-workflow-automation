@@ -135,7 +135,18 @@ async function processMessage(messageId) {
 
   if (classification.label === LABELS.ACCEPT) {
     await airtable.updateInvitationStatus(invitation.id, 'Accepted');
-    // Cal.com link will trigger scheduling — no extra email needed here
+    await trello.createEscalationCard({
+      title:        `Speaker accepted — schedule recording: ${senderName}`,
+      description:  [
+        `${senderName} accepted the invitation.`,
+        'Coordinate date/time by email, book Google Calendar, then call',
+        'POST /api/invitations/confirm-recording with invitationId + startTime',
+        '(or use n8n / internal tool).',
+        '',
+        `Airtable invitation: ${invitation.id}`,
+      ].join('\n'),
+      invitationId: invitation.id,
+    });
 
   } else if (classification.label === LABELS.DECLINE) {
     const { subject: s, body: b } = templates.declineAckEmail({ personName: senderName });
@@ -171,13 +182,11 @@ async function sendInvitation(invitationId) {
   const person     = await airtable.getPersonById(invitation.fields['Person'][0]);
   const series     = await airtable.getSeriesById(invitation.fields['Series'][0]);
 
-  const calLink = buildCalLink(series, invitation);
   const { subject, body } = templates.invitationEmail({
     personName:        person.fields.Name,
     seriesName:        series.fields.Name,
     seriesDescription: series.fields.Description || '',
     hostName:          series.fields['Host Name'] || '',
-    calLink,
     topic:             invitation.fields['Proposed Topic'] || '',
   });
 
@@ -275,15 +284,6 @@ function extractBody(payload) {
     }
   }
   return '';
-}
-
-function buildCalLink(series, invitation) {
-  const baseUrl = series.fields['Cal.com URL'] || 'https://cal.com/dgi';
-  const params  = new URLSearchParams({
-    name:  '', // pre-fill from Cal.com config
-    notes: invitation.fields['Proposed Topic'] || '',
-  });
-  return `${baseUrl}?${params.toString()}`;
 }
 
 module.exports = { registerWatch, renewWatch, processNewMessages, sendInvitation, sendConfirmation, sendReminder };

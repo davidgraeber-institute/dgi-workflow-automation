@@ -16,13 +16,21 @@ Reduce manual work when inviting speakers, confirming recordings, and moving tal
 | Stage | Automation |
 |--------|------------|
 | Invitation & replies | Gmail push (Pub/Sub) → AI classifies replies (accept / decline / reschedule / materials / etc.) |
-| Booking | Cal.com webhooks → update Airtable, create Google Calendar events, send confirmations |
+| Booking | Team coordinates time by **email**; **`POST /api/invitations/confirm-recording`** creates GCal event, confirms Airtable, emails speaker, Trello + WP |
 | Production | Trello cards for production and human-approval steps |
 | Website | WordPress draft event pages generated with OpenAI |
 | Voice notes | `/api/transcribe` — OpenAI Whisper for audio (e.g. from companion `plaud-app`) |
 | Cross-tool glue | **n8n** workflows trigger sends and other steps via HTTP webhooks into this app |
 
 **Source of truth for people, series, invitations, and talks:** Airtable (`People`, `Series`, `Invitations`, `Public Talks`).
+
+#### Manual scheduling flow (no Cal.com)
+
+1. Team sends invitation (`POST /api/n8n/invite` or automation from Airtable).
+2. Speaker replies by email → AI classifies; on **accept**, Trello reminds staff to agree a time by email.
+3. Staff book the slot (may create the event in Google Calendar UI first, or let the API create it).
+4. Staff call **`POST /api/invitations/confirm-recording`** with `invitationId` and ISO `startTime` (optional `endTime`) and header `x-internal-secret: $INTERNAL_API_SECRET`.
+5. System updates Airtable, creates/updates the calendar event, sends confirmation email, Trello production card, WordPress draft, reminders.
 
 ### 2. Internal conversational assistant (chat UI)
 
@@ -58,7 +66,7 @@ A browser chat at **`/chat/`** where team members ask in natural language, for e
 | Email & calendar | **Google APIs** (`googleapis`) — Gmail + Calendar OAuth2 refresh token |
 | Publishing | **WordPress** REST API (application passwords) |
 | Task boards | **Trello** API |
-| Scheduling product | **Cal.com** webhooks (HMAC verification) |
+| Scheduling | **Manual** (email) + **Google Calendar** API (no self-service booking) |
 | Workflow automation | **n8n Cloud** — visual workflows call this app (`N8N_WEBHOOK_BASE`, `POST /api/n8n/invite`, optional `N8N_API_KEY`) |
 | Video search (chat) | **YouTube Data API v3** (optional) |
 | Container | **Docker** + **docker-compose** |
@@ -74,7 +82,7 @@ A browser chat at **`/chat/`** where team members ask in natural language, for e
 flowchart LR
   subgraph inputs [Inbound events]
     Gmail[Gmail Pub/Sub]
-    Cal[Cal.com webhooks]
+    Team[Team confirm API]
     N8N[n8n]
     User[Browser /chat]
   end
@@ -97,7 +105,7 @@ flowchart LR
   end
 
   Gmail --> API
-  Cal --> API
+  Team --> API
   N8N --> API
   User --> API
   API --> DGI
@@ -152,7 +160,7 @@ whisper-app/
 
 1. Copy `.env.example` → `.env` and fill in values (see comments in the example file).
 2. **Never commit `.env`** — it is listed in `.gitignore`.
-3. Required for core DGI flows: Airtable, Google OAuth, Gmail Pub/Sub, Trello, WordPress, Cal.com secrets as used in your environment.
+3. Required for core DGI flows: Airtable, Google OAuth (Gmail + Calendar), Gmail Pub/Sub, Trello, WordPress as used in your environment.
 4. Required for chat: `ANTHROPIC_API_KEY`.
 5. Optional for chat: `YOUTUBE_API_KEY`, `YOUTUBE_CHANNEL_ID`.
 
@@ -194,7 +202,9 @@ Mount `./data` for SQLite and audio uploads. Pass env via `env_file: .env` (on t
 | GET | `/health` | Liveness |
 | POST | `/api/transcribe` | Whisper (internal auth header) |
 | POST | `/webhook/gmail` | Gmail Pub/Sub push |
-| POST | `/webhook/calcom` | Cal.com booking events |
+| POST | `/api/invitations/confirm-recording` | After team picks a slot — GCal + confirm email + production |
+| POST | `/api/invitations/cancel-recording` | Cancel slot & optional GCal delete |
+| POST | `/api/invitations/reschedule-recording` | Update Airtable + patch GCal event |
 | POST | `/api/n8n/invite` | Trigger invitation send |
 | POST | `/api/chat/message` | Claude assistant |
 | GET/DELETE | `/api/chat/sessions/:id` | Chat history / clear session |
@@ -203,7 +213,7 @@ Mount `./data` for SQLite and audio uploads. Pass env via `env_file: .env` (on t
 
 ## Security notes
 
-- Protect webhooks with `GMAIL_WEBHOOK_TOKEN`, Cal.com HMAC, and `INTERNAL_API_SECRET`.
+- Protect webhooks with `GMAIL_WEBHOOK_TOKEN` and `INTERNAL_API_SECRET` on team APIs (`x-internal-secret` header).
 - Chat is intended for **internal team** use; place behind VPN, basic auth, or reverse-proxy rules in production (e.g. Caddy on `whisp.davidgraeber.org`).
 - Restrict Airtable personal access tokens to the minimum bases/tables needed.
 
