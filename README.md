@@ -5,6 +5,8 @@ Backend service for the **David Graeber Institute (DGI) Public Talks** workflow:
 This repository is intended to live at:  
 [github.com/davidgraeber-institute/dgi-workflow-automation](https://github.com/davidgraeber-institute/dgi-workflow-automation)
 
+**Full step-by-step workflow (invitation → reply → confirm → production):** [docs/WORKFLOW.md](docs/WORKFLOW.md)
+
 ---
 
 ## What we are trying to achieve
