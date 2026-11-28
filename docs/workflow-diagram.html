@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>DGI Public Talks — Workflow</title>
+  <style>
+    @page { size: A4 landscape; margin: 12mm; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #0f172a;
+      background: #fff;
+      padding: 24px 32px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .sub { font-size: 13px; color: #475569; margin-bottom: 20px; }
+    .note { font-size: 11px; color: #64748b; margin-top: 16px; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+    .flow { display: flex; flex-direction: column; gap: 14px; }
+    .row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; justify-content: center; }
+    .step {
+      flex: 1 1 140px;
+      max-width: 160px;
+      border: 2px solid #2563eb;
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.35;
+      background: #f8fafc;
+    }
+    .step .num {
+      display: inline-block;
+      background: #2563eb;
+      color: #fff;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 22px;
+      margin-bottom: 6px;
+    }
+    .step strong { display: block; font-size: 11px; margin-bottom: 4px; color: #1e40af; }
+    .human {
+      border-color: #d97706;
+      background: #fffbeb;
+      max-width: 100%;
+      flex: 1 1 100%;
+    }
+    .human .num { background: #d97706; }
+    .branch {
+      border-color: #0d9488;
+      background: #f0fdfa;
+    }
+    .branch .num { background: #0d9488; }
+    .arrow {
+      align-self: center;
+      color: #94a3b8;
+      font-size: 20px;
+      flex: 0 0 20px;
+      text-align: center;
+    }
+    .legend { display: flex; gap: 20px; margin-top: 14px; font-size: 11px; color: #475569; flex-wrap: wrap; }
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .leg-auto::before { background: #2563eb; }
+    .leg-human::before { background: #d97706; }
+    .leg-branch::before { background: #0d9488; }
+    @media print {
+      body { padding: 8mm; }
+      .step { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <h1>DGI Public Talks — End-to-end workflow</h1>
+  <p class="sub">Manual scheduling by email · No speaker self-booking · Confirm via API after slot agreed</p>
+
+  <div class="flow">
+    <div class="row">
+      <div class="step"><span class="num">1</span><strong>Airtable</strong>Create Person, Series, Invitation</div>
+      <span class="arrow">→</span>
+      <div class="step"><span class="num">2</span><strong>Send</strong>POST /api/n8n/invite (n8n or staff)</div>
+      <span class="arrow">→</span>
+      <div class="step"><span class="num">3</span><strong>Email</strong>Invitation to speaker (status: Sent)</div>
+      <span class="arrow">→</span>
+      <div class="step"><span class="num">4</span><strong>Reply</strong>Speaker responds by email</div>
+      <span class="arrow">→</span>
+      <div class="step"><span class="num">5</span><strong>Gmail</strong>Pub/Sub → AI classifies reply</div>
+    </div>
+
+    <div class="row">
+      <div class="step branch"><span class="num">6a</span><strong>Accept</strong>Airtable Accepted + Trello: schedule</div>
+      <div class="step branch"><span class="num">6b</span><strong>Decline</strong>Auto ack + Declined</div>
+      <div class="step branch"><span class="num">6c</span><strong>Other</strong>Trello / Needs Human Review</div>
+    </div>
+
+    <div class="row">
+      <div class="step human"><span class="num">7</span><strong>Human — agree time</strong>Staff and speaker coordinate date/time by email (no Cal.com)</div>
+    </div>
+
+    <div class="row">
+      <div class="step"><span class="num">8</span><strong>Confirm</strong>POST /api/invitations/confirm-recording</div>
+      <span class="arrow">→</span>
+      <div class="step"><span class="num">9</span><strong>Record</strong>Airtable Confirmed + Google Calendar event</div>
+      <span class="arrow">→</span>
+      <div class="step"><span class="num">10</span><strong>Produce</strong>Confirm email, Trello, WP draft, 7d/1d reminders</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="leg-auto">Automated (Node.js whisper-app)</span>
+    <span class="leg-human">Manual staff step</span>
+    <span class="leg-branch">Depends on speaker reply</span>
+  </div>
+
+  <p class="note">
+    <strong>Source of truth:</strong> Airtable (People, Invitations, Talks). SQLite = email dedup &amp; chat only.<br>
+    <strong>Internal APIs</strong> use header <code>x-internal-secret</code>. Full text: docs/WORKFLOW.md in repo.<br>
+    <strong>To attach as PDF:</strong> open this file in Chrome/Edge → Print → Save as PDF → attach to email.
+  </p>
+</body>
+</html>
